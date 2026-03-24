@@ -156,7 +156,7 @@ test("_fileExtFromContentType returns the correct extensions", async t =>{
     const tests = [
         ["https://denperidge.com", ACCEPTED_MIME_TYPES_HTML, ".html"],
         ["https://denperidge.com/favicon.ico", ACCEPTED_MIME_TYPES_ICONS, ".ico"],
-        [ EXTERNAL_PROVIDER_DUCKDUCKGO + "denperidge.com.ico", ACCEPTED_MIME_TYPES_ICONS, ".ico"],
+        [ EXTERNAL_PROVIDER_DUCKDUCKGO + "denperidge.com.ico", ACCEPTED_MIME_TYPES_ICONS, ".png"],  // Don't ask why
         [ EXTERNAL_PROVIDER_GOOGLE + "denperidge.com", ACCEPTED_MIME_TYPES_ICONS, ".jpg"],
         [ "https://blinkies.cafe/favicon-2022-07-04.png", ACCEPTED_MIME_TYPES_ICONS, ".png"]
     ]
@@ -270,16 +270,17 @@ test("Override: the oyther one", async t=> {
 
 test("Override: fileExtFromMagicNumber", async t => {
     // Duckduckgo will return png's instead of ico's sometimes
-    const ddgUrl = `${EXTERNAL_PROVIDER_DUCKDUCKGO}dp.la.ico`;
+    const ddgUrl = `${EXTERNAL_PROVIDER_DUCKDUCKGO}denperidge.com.ico`;
     const outputA = await downloadFavicon(
         ddgUrl, "tests/feoa-override-%basename%")
     generatedFiles.push(outputA);
     t.is(filepathToMimeType(outputA), "image/png");
     t.true(outputA.endsWith(".ico"), `${outputA} does not end with .ico as expected`)
 
+    // NOTE: The test below is no longer needed due to DDG fixes
     // But take heed, the content type header will tell lies 
-    const ddgContentType = (await _request(ddgUrl, ACCEPTED_MIME_TYPES_ICONS)).headers.get("content-type");
-    t.is(ddgContentType, "image/x-icon");
+    //const ddgContentType = (await _request(ddgUrl, ACCEPTED_MIME_TYPES_ICONS)).headers.get("content-type");
+    //t.is(ddgContentType, "image/x-icon");
 
     // overrides.fileExtFromMagicNumber helps!
     const outputB = await downloadFavicon(ddgUrl, "tests/feob-override-%basename%", {
@@ -288,7 +289,7 @@ test("Override: fileExtFromMagicNumber", async t => {
     
     // The ddg helper has this built in
     const outputC = await downloadFaviconFromDuckduckgo(
-        "https://dp.la", "tests/feoc-override-%basename%");
+        "https://blinkies.cafe", "tests/feoc-override-%basename%");
     generatedFiles.push(outputB);
     generatedFiles.push(outputC);
     filepathIsMimetype(t, outputB, ["image/png"])
